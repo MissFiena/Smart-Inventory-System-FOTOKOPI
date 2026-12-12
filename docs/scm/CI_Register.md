@@ -30,7 +30,7 @@
 
 | CI ID | CI Name | Repository Path | Category | Owner (Role & Member) | Version | Baseline |
 |---|---|---|---|---|---|---|
-| CI-REQ-01 | Software Requirements Specification | docs/req/SRS_Fotokopi_v1.0.md | Requirement | PM / CM (Ismail & Shafiena) | 1.0.0 | v1.0.0-req |
+| CI-REQ-01 | Software Requirements Specification | docs/req/SRS_Fotokopi_v1.0.pdf | Requirement | PM / CM (Ismail & Shafiena) | 1.0.0 | v1.0.0-req |
 | CI-REQ-02 | User Stories & Acceptance Criteria | docs/req/User_Stories_Fotokopi.md | Requirement | PM (Ismail) | 1.0.0 | v1.0.0-req |
 | CI-DES-01 | System Architecture Diagram | docs/design/System_Architecture.png | Design | System / Security Architect (Farah) | 1.0.0 | v1.0.0-des |
 | CI-DES-02 | Entity Relationship Diagram | docs/design/ERD_Fotokopi.png | Design | System / Security Architect (Farah) | 1.0.0 | v1.0.0-des |
