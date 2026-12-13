@@ -1,0 +1,65 @@
+{
+  "configuration_item": {
+    "id": "CI-CFG-02",
+    "name": "System Permissions & Role Config",
+    "file_path": "config/roles_config.json",
+    "version": "1.0.0",
+    "baseline": "v1.0.0-prod",
+    "system": "Smart Inventory System for Fotokopi",
+    "course": "DEQ3093"
+  },
+  "roles": {
+    "cashier": {
+      "display_name": "Fotokopi Shop Staff / Cashier",
+      "description": "Handles daily printing, photocopying, binding, and laminating orders and checks stock availability.",
+      "permissions": [
+        "view_inventory_dashboard",
+        "search_and_filter_inventory",
+        "record_print_copy_order",
+        "auto_deduct_stock"
+      ],
+      "restricted_actions": [
+        "manage_catalog_items",
+        "modify_thresholds",
+        "record_supplier_restock",
+        "manage_users_and_roles",
+        "view_consumption_reports",
+        "delete_inventory_records"
+      ]
+    },
+    "inventory_supervisor": {
+      "display_name": "Inventory Supervisor / Storekeeper",
+      "description": "Manages incoming supplier deliveries, batch restocks, and low-stock threshold monitoring.",
+      "permissions": [
+        "view_inventory_dashboard",
+        "search_and_filter_inventory",
+        "record_supplier_restock",
+        "view_low_stock_alerts",
+        "view_restock_logs"
+      ],
+      "restricted_actions": [
+        "manage_users_and_roles",
+        "delete_inventory_records",
+        "modify_system_security_settings"
+      ]
+    },
+    "shop_manager": {
+      "display_name": "Shop Manager / Administrator",
+      "description": "Oversees inventory catalog items, minimum stock thresholds, user roles, and consumption reports.",
+      "permissions": [
+        "view_inventory_dashboard",
+        "search_and_filter_inventory",
+        "record_print_copy_order",
+        "auto_deduct_stock",
+        "record_supplier_restock",
+        "view_low_stock_alerts",
+        "manage_catalog_items",
+        "modify_thresholds",
+        "manage_users_and_roles",
+        "view_consumption_reports",
+        "export_reports"
+      ],
+      "restricted_actions": []
+    }
+  }
+}
