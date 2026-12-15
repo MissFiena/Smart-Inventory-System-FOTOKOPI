@@ -1,0 +1,38 @@
+name: Fotokopi SCM CI Verification Pipeline
+
+on:
+  push:
+    branches: [ "develop", "main" ]
+  pull_request:
+    branches: [ "develop", "main" ]
+
+jobs:
+  verify-and-test:
+    name: Syntax, Config & Unit Test Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linting & Testing Tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 pytest pyyaml
+
+      - name: Validate JSON & YAML Config Files (CI-CFG-01 & CI-CFG-02)
+        run: |
+          python -c "import json, yaml, glob; [json.load(open(f)) for f in glob.glob('config/*.json')]; [yaml.safe_load(open(f)) for f in glob.glob('config/*.yaml')]; print('Configuration files validated successfully!')"
+
+      - name: Run Python Syntax & Linting Check (flake8)
+        run: |
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Execute Unit Test Suite (CI-TST-01)
+        run: |
+          if [ -d "tests" ]; then pytest -v; else echo "No tests directory found yet"; fi
