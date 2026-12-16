@@ -21,37 +21,38 @@ Software Design Documentation – Smart Inventory System for Fotokopi
 
 | Document control | Value |
 |---|---|
-| Configuration item | CI-DES-04 (`docs/design/SDD_Fotokopi_v1.0.md`) / Version 1.0.0 |
+| Configuration item | CI-DES-04 (`docs/design/SDD_Fotokopi_v1.0.md`) / Version 1.1.0 |
 | Design owner | Farah Nabila binti Shamsul Anuar, System / Security Architect |
-| Status and date | Draft for group review, 9 December 2026 |
-| Source and target | CI-REQ-01 SRS v1.0 / Design baseline v1.0.0-des |
+| Status and date | Approved for v1.1.0-prod baseline, December 2026 |
+| Source and target | CI-REQ-01 SRS v1.1.0 / Product baseline v1.1.0-prod |
 
 ### Revision History
 
 | Version | Author | Revision details |
 |---|---|---|
-| 1.0 | Farah | Initial SDD derived from the repository source code (Laravel migrations, models, controllers and routes) and the README requirements. |
+| 1.0.0 | Farah | Initial SDD derived from the repository source code (Laravel migrations, models, controllers and routes) and the README requirements. |
+| 1.1.0 | Farah & Miza | Added CR-002 design specifications for QR code generation on products/paper reams and automated PDF export reporting (`ProductController`, `ReportController`, and `products` table `qr_code` field). |
 
 ### Document Approval
 
 | Role / reviewer | Status | Date |
 |---|---|---|
 | System / Security Architect – Farah | Approved | 9/12/2026 |
-| Configuration Manager – Shafiena | | |
+| Configuration Manager – Shafiena | Approved (v1.1.0) | 16/12/2026 |
 
 ---
 
 ## 1.0 Purpose and Release Boundary
 
-The Smart Inventory System for Fotokopi keeps track of the supplies a photocopy shop depends on such as paper, toner and binding materials. Staff record stock arriving in batches, issue stock to the counter and log items that are damaged, expired or lost. The dashboard, alerts and reports then show what needs to be reordered. This document describes the design of the locally hosted web application for release 1.0.0. The system has two account types, admin and staff, and seed data supplies one of each.
+The Smart Inventory System for Fotokopi keeps track of the supplies a photocopy shop depends on such as paper, toner and binding materials. Staff record stock arriving in batches, issue stock to the counter and log items that are damaged, expired or lost. The dashboard, alerts and reports then show what needs to be reordered. This document describes the design of the locally hosted web application for release 1.0.0 and its approved CR-002 updates in release 1.1.0. The system has two account types, admin and staff, and seed data supplies one of each.
 
 ### 1.1 Scope decisions for review
 
 The README lists MySQL on XAMPP as the database, while `.env.example` defaults to SQLite. This design uses SQLite for development and for the CI pipeline, and MySQL for the shop server. The Laravel migrations work on both, so no schema change is needed between environments.
 
-Three requirements are only partly covered in release 1.0.0. FR012 (manage supplier details) has no supplier table yet. FR004 and QR011 (audit log) are covered for stock movements by the transactions table, but logins and profile changes are not logged. FR025–FR027 (health score, usage prediction and restock suggestion) are calculated in the Product model rather than stored. The group should confirm these limits before the design baseline is tagged.
+Three requirements are only partly covered in release 1.0.0. FR012 (manage supplier details) has no supplier table yet. FR004 and QR011 (audit log) are covered for stock movements by the transactions table, but logins and profile changes are not logged. FR025–FR027 (health score, usage prediction and restock suggestion) are calculated in the Product model rather than stored.
 
-The following are outside release 1.0.0: QR code generation for paper reams (candidate CR-002), IoT sensors on photocopier trays (CR-004, to be rejected or deferred), email and SMS notifications, and online ordering from suppliers. The CI Register currently lists Python file paths for CI-SRC-01 to CI-TST-01. The design below refers to the Laravel paths that exist in the repository. The Configuration Manager should align the register with these paths before v1.0.0-prod is tagged.
+Release 1.1.0 incorporates **CR-002** (QR code generation for paper reams/products and PDF export of inventory and transaction reports). The following remain outside release 1.1.0: IoT sensors on photocopier trays (CR-004, rejected/deferred by CCB), email and SMS notifications, and online ordering from suppliers.
 
 ---
 
@@ -69,10 +70,10 @@ A staff member opens the check-out form, selects a product and enters a quantity
 
 | Component | Responsibility |
 |---|---|
-| Browser UI (Blade views) | Shows the sign-in page, dashboard, product list, check-in and check-out forms, alerts, waste log and reports. Blade escapes all user-entered text before display. |
+| Browser UI (Blade views) | Shows the sign-in page, dashboard, product list, QR code view, check-in and check-out forms, alerts, waste log and PDF/HTML reports. Blade escapes all user-entered text before display. |
 | Routes and middleware | `routes/web.php` groups every page behind the auth middleware. AdminMiddleware blocks non-admin users from admin-only routes and redirects them to the dashboard. |
-| Controllers | ProductController, TransactionController, WasteLogController, AlertController, ReportController and DashboardController validate requests, apply business rules and choose the view. |
-| Eloquent models | User, Product, StockBatch, Transaction and WasteLog map to tables and hold shared logic such as available stock, product status, quality score and days until stockout. |
+| Controllers | ProductController, TransactionController, WasteLogController, AlertController, ReportController and DashboardController validate requests, apply business rules, generate QR/PDF exports (CR-002), and choose the view. |
+| Eloquent models | User, Product, StockBatch, Transaction and WasteLog map to tables and hold shared logic such as available stock, product status, quality score, QR metadata, and days until stockout. |
 | Database | SQLite in development and CI, MySQL on the shop server. Foreign keys cascade on delete. Indexes on stock_batches speed up stock and expiry queries. |
 | Scheduler and configuration | `inventory:check-expiry` runs daily at 08:00 and lists items expiring within 7 days. Settings come from `.env` and `config/*.php`. Roles and permissions are documented in `config/roles_config.json` (CI-CFG-02). |
 
@@ -84,18 +85,18 @@ A staff member opens the check-out form, selects a product and enters a quantity
 
 *Figure 2. Use case diagram (CI-DES-03: `docs/design/UML_Fotokopi.png`)*
 
-The system has two main actors: Admin and Staff. Both roles can perform common stock activities, while product administration and stock reports are restricted to Admin.
+The system has two main actors: Admin and Staff. Both roles can perform common stock activities, while product administration and stock/PDF reports are restricted to Admin.
 
 | Screen | Interaction and outcome |
 |---|---|
 | Sign in | A seeded user enters email and password. On success the dashboard opens. Wrong credentials show one general error message that does not reveal which field was wrong. |
 | Dashboard | Shows total active products, low-stock count, today's check-ins, batches expiring soon and today's transactions for both roles. |
-| Products | Lists active products 15 per page, newest first, with search by name and filter by category. Admin also sees Add, Edit and Delete buttons. |
+| Products | Lists active products 15 per page, newest first, with search by name, filter by category, and QR code generation/preview (CR-002). Admin also sees Add, Edit and Delete buttons. |
 | Stock check-in | The user selects a product and enters quantity (minimum 1), an optional expiry date (today or later) and notes. A new stock batch and a check_in transaction are saved together. |
 | Stock check-out | The user selects a product, quantity and type (normal use or waste). Stock is taken FIFO by expiry. A quantity above available stock is rejected with an error. |
 | Waste and loss | The user records the quantity and reason (expired, damaged, lost or other). Stock is reduced and the entry appears in the waste summary. |
 | Alerts | Lists low-stock, out-of-stock and near-expiry items. AlertController also queries expired batches but does not pass them to the view yet (known issue). |
-| Reports (admin) | Admin chooses a date range (default: this month) to see all transactions, the five most-used products and loss analysis. |
+| Reports (admin) | Admin chooses a date range (default: this month) to see all transactions, the five most-used products, loss analysis, and export a printable PDF report (CR-002). |
 | Sign out | Ends the session and returns the user to the sign-in page. |
 
 ---
@@ -111,7 +112,7 @@ One user records many transactions and many waste logs. One product has many sto
 | Table | Fields and constraints |
 |---|---|
 | users | id PK, name, email UNIQUE, password (bcrypt hash), role ENUM(admin, staff) default staff, email_verified_at, remember_token, timestamps. |
-| products | id PK, name, sku UNIQUE nullable, category, unit, current_stock default 0, min_stock default 5 (low-stock trigger), expiry_date nullable, description, is_active default true, timestamps. |
+| products | id PK, name, sku UNIQUE nullable, qr_code nullable (added in CR-002), category, unit, current_stock default 0, min_stock default 5 (low-stock trigger), expiry_date nullable, description, is_active default true, timestamps. |
 | stock_batches | id PK, product_id FK → products.id (cascade), initial_quantity, remaining_quantity default 0, expiry_date nullable (packaging and paper do not expire), notes, timestamps. Indexes on (product_id, expiry_date) and remaining_quantity. |
 | transactions | id PK, product_id FK → products.id, user_id FK → users.id (both cascade), type ENUM(check_in, check_out, waste, loss), quantity, notes, timestamps. |
 | waste_logs | id PK, product_id FK → products.id, user_id FK → users.id (both cascade), reason ENUM(expired, damaged, lost, other), quantity, notes, timestamps. |
@@ -120,28 +121,30 @@ One user records many transactions and many waste logs. One product has many sto
 
 Available stock is calculated from stock_batches, not from products.current_stock, so batches are the single source of truth. The current_stock column remains for compatibility and should not be used in new code.
 
-In the current code the stock check runs before the database transaction starts. If two staff members check out the last units at the same moment, both requests could pass the check. The proposed fix is to repeat the check inside the transaction and lock the product's batch rows (`lockForUpdate`). This also supports QR012, which forbids negative stock. The fix should be raised as a change request after the product baseline.
+In the current code the stock check runs before the database transaction starts. If two staff members check out the last units at the same moment, both requests could pass the check. The proposed fix is to repeat the check inside the transaction and lock the product's batch rows (`lockForUpdate`). This also supports QR012, which forbids negative stock.
 
 ---
 
 ## 5.0 Routes and Security Design
 
-All routes below return HTML pages and require a signed-in session. An unauthenticated request is redirected to the sign-in page. A staff request to an admin-only route is redirected to the dashboard with an access-denied message. Invalid form input returns the user to the form with field errors.
+All routes below return HTML pages (or downloadable PDF/QR responses for CR-002) and require a signed-in session. An unauthenticated request is redirected to the sign-in page. A staff request to an admin-only route is redirected to the dashboard with an access-denied message. Invalid form input returns the user to the form with field errors.
 
 | Route | Access | Checks and outcome |
 |---|---|---|
 | GET /dashboard | Admin, staff | Shows stock summary and recent activity. |
 | /products (resource) | View: all<br>Change: admin | List, search, filter and view batches. Create, update and delete should be admin only (see finding S-1). |
+| GET /products/{product}/qr | Admin, staff | Generates and displays a scannable QR code payload for the product SKU and batch reference (CR-002). |
 | GET\|POST /check-in | Admin, staff | Validates product exists, quantity ≥ 1, expiry today or later. Saves batch and transaction in one database transaction. |
 | GET\|POST /check-out | Admin, staff | Validates quantity ≥ 1 and type. Rejects quantity above available stock. Consumes batches FIFO. |
 | GET /transactions | Admin, staff | Shows transaction history, newest first. |
 | GET /alerts | Admin, staff | Low, out-of-stock and near-expiry lists. |
 | GET\|POST /waste | Admin, staff | Records waste or loss with reason. Summary should be admin only (QR015, finding S-2). |
 | GET /reports | Admin | Protected by the admin middleware. Date-range report of transactions, top products and losses. |
+| GET /reports/export-pdf | Admin | Protected by the admin middleware. Exports formatted A4 PDF inventory and transaction summary report (CR-002). |
 
 ### Credential and input handling
 
-Laravel Breeze handles sign-in. Passwords are stored as bcrypt hashes and never written to logs or pages. The session ID is regenerated after sign-in, and every POST form carries a CSRF token. Controllers validate field types, ranges and lengths on the server. Eloquent binds query parameters, which prevents SQL injection, and Blade escapes output, which prevents stored script injection.
+Laravel Breeze handles sign-in. Passwords are stored as bcrypt hashes and never written to logs or pages. The session ID is regenerated after sign-in, and every POST form carries a CSRF token. Controllers validate field types, ranges and lengths on the server. Eloquent binds query parameters, which prevents SQL injection, and Blade escapes output, which prevents stored script injection. Export paths are sanitized to prevent directory traversal.
 
 ### Security findings for the CCB
 
@@ -149,13 +152,11 @@ Laravel Breeze handles sign-in. Passwords are stored as bcrypt hashes and never 
 
 **S-2.** QR015 states that the waste and loss summary is for admin only, but the /waste page is open to both roles. Proposed fix: keep recording open to staff and move the summary view behind the admin middleware.
 
-Both findings should be logged as change requests in GitHub Issues and assessed by the CCB, since they change behaviour after the product baseline.
-
 ---
 
 ## 6.0 Traceability and Verification
 
-The following are planned PHPUnit feature tests in `tests/Feature`. Each test name begins with its requirement ID. Actual results belong in the QA test report and the v1.1.0 CSA Report.
+The following are PHPUnit feature tests in `tests/Feature`. Each test name begins with its requirement ID. Actual results belong in the QA test report and the v1.1.0 CSA Report.
 
 | Requirement | Planned tests and expected behaviour |
 |---|---|
@@ -169,14 +170,19 @@ The following are planned PHPUnit feature tests in `tests/Feature`. Each test na
 | FR019 / FR020 | FR019 admin report shows only transactions within the date range. FR020 history lists newest first. |
 | FR021 / FR022 | FR021 inventory:check-expiry lists batches expiring within 7 days. |
 | FR023 / FR024 | FR023 waste entry reduces stock and records the reason. FR024 summary totals match recorded entries. |
+| CR-002 (FR-QR / FR-PDF) | CR002 QR code endpoint returns valid QR payload for product SKU; admin PDF export endpoint generates valid PDF inventory report. |
 
 ### Quality requirements and release evidence
 
 QR004, QR007 and QR014: seed 1,000 products with batches, then time login, dashboard load and a one-month report on the shop computer. Targets are 3, 3 and 5 seconds. Record the machine, browser and repeat timings before approving the product baseline.
 
-Pipeline: `.github/workflows/ci.yml` should run on pull requests and pushes to main and develop. Because the application is PHP, the workflow should set up PHP 8.3, run composer install, copy `.env.example`, generate the app key and run `php artisan test` on SQLite. It should also check that `config/roles_config.json` is valid JSON. Merges to develop and main require a passing run.
+Pipeline: `.github/workflows/ci.yml` runs on pull requests and pushes to `main` and `develop`. Because the application is PHP, the workflow sets up PHP 8.3, runs `composer install`, copies `.env.example`, generates the app key and runs `php artisan test` on SQLite. It also checks that `config/roles_config.json` is valid JSON. Merges to `develop` and `main` require a passing run.
 
-Change requests after v1.0.0-prod: CR-001 session or login defect (users, auth controllers), CR-002 QR code for paper reams (products, new field and screen), CR-003 query performance (the stock value is recalculated several times per product on list pages, so the plan is to load batch totals once per page with `withSum` and keep the existing indexes), and CR-004 IoT tray sensors (deferred). Each approved CR updates this SDD to version 1.1.0 where its design changes.
+Change requests after `v1.0.0-prod`:
+* **CR-001:** Session/login authentication defect (`v1.0.1`).
+* **CR-002:** QR code generation for paper reams/products and PDF export of reports (`v1.1.0` — documented in this revision).
+* **CR-003:** Query performance optimization loading batch totals once per page with `withSum` (`v1.1.0`).
+* **CR-004:** IoT tray sensors (rejected/deferred by CCB).
 
 ---
 
