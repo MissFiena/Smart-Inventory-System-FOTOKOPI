@@ -1,7 +1,22 @@
+# ==============================================================================
+# Configuration Item : CI-CFG-01
+# Title              : Application & Environment Settings
+# File               : config/app_config.yaml
+# Owner              : Configuration Manager (Shafiena)
+# Version            : 1.0.0
+# Baseline           : v1.0.0-prod
+# ==============================================================================
+
+application:
+  name: "Fotokopi Smart Inventory System"
+  short_name: "Smart-Inventory-Fotokopi"
+  version: "1.0.0"
+  baseline: "v1.0.0-prod"
+  environment: "production"
 # ========================================================
 # Smart Inventory System for Fotokopi - System Configuration
 # Configuration Item ID: CI-CFG-01
-# Baseline Version: 1.1.0 (Configured via CR-003)
+# Unified Baseline Version: 1.1.0 (Resolved CR-002 + CR-003)
 # ========================================================
 
 system:
@@ -10,10 +25,22 @@ system:
   version: "1.1.0"
   store_branch: "Main Campus Commercial Center"
 
-# CR-003 Performance Settings Block (Direct Conflict with CR-002 on same lines)
+# Integrated CR-002 Feature Settings Block
+export_engine:
+  pdf_generation_enabled: true
+  pdf_output_directory: "./exports/reports/"
+  pdf_page_size: "A4"
+  company_header: "FOTOKOPI PRINT SERVICES CO."
+  qr_code_enabled: true
+  qr_error_correction: "H"
+  qr_box_size: 10
+  qr_border: 4
+
+# Integrated CR-003 Performance Tuning Block
 performance_tuning:
   database_connection_pool_size: 25
   query_cache_enabled: true
-  cache_ttl_seconds: 200
+  cache_ttl_seconds: 300
   lru_cache_max_items: 5000
   enable_composite_indexing: true
+
