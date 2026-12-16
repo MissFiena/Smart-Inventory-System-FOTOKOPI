@@ -14,6 +14,6 @@ system:
 performance_tuning:
   database_connection_pool_size: 25
   query_cache_enabled: true
-  cache_ttl_seconds: 100
+  cache_ttl_seconds: 300
   lru_cache_max_items: 5000
   enable_composite_indexing: true
