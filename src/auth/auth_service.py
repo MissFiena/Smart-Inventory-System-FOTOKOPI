@@ -7,30 +7,37 @@ Version: 1.0.1 (Patched under CR-001)
 import hmac
 import hashlib
 
+
+def _hash_pw(plain_password: str, salt: str) -> str:
+    """Computes salted SHA-256 hex digest."""
+    return hashlib.sha256((plain_password + salt).encode("utf-8")).hexdigest()
+
+
 # Mock user database for Fotokopi store accounts
 USER_DB = {
     "ismail_pm": {
         "salt": "a9f8b2c1",
-        "hashed_pw": "c0e64cd3447990141680d28de55eb2b947ff1784be5e3ff0180dc698f1618a8b", # hash of 'SecretAdmin123!' + salt
-        "role": "CCB_CHAIR"
+        "hashed_pw": _hash_pw("SecretAdmin123!", "a9f8b2c1"),
+        "role": "CCB_CHAIR",
     },
     "miza_dev": {
         "salt": "f2e4d6c8",
-        "hashed_pw": "3e9b068adcf7d5c9535e656c12ad823a8e94fa07e4d88e7a08b31a243a85b9de", # hash of 'DevPass456#' + salt
-        "role": "LEAD_DEV"
+        "hashed_pw": _hash_pw("DevPass456#", "f2e4d6c8"),
+        "role": "LEAD_DEV",
     },
     "counter_staff": {
         "salt": "b7d9e1f3",
-        "hashed_pw": "7d9e4c3b6f2a10852e903f5a18c642b3198f45a76c09b2e816d54f893e1029c7", # hash of 'Fotokopi2024$' + salt
-        "role": "OPERATOR"
-    }
+        "hashed_pw": _hash_pw("Fotokopi2024$", "b7d9e1f3"),
+        "role": "OPERATOR",
+    },
 }
+
 
 def verify_password(plain_password: str, salt: str, expected_hash: str) -> bool:
     """Computes SHA-256 with salt and verifies in constant time against stored hash."""
-    combined = (plain_password + salt).encode('utf-8')
-    computed_hash = hashlib.sha256(combined).hexdigest()
+    computed_hash = _hash_pw(plain_password, salt)
     return hmac.compare_digest(computed_hash, expected_hash)
+
 
 def authenticate_user(username_input: str, password_input: str) -> dict:
     """
@@ -47,14 +54,14 @@ def authenticate_user(username_input: str, password_input: str) -> dict:
         return {"authenticated": False, "error": "Invalid username or password."}
 
     user_record = USER_DB[clean_username]
-    
+
     # CR-001 Fix: Secure hash verification
     if verify_password(password_input.strip(), user_record["salt"], user_record["hashed_pw"]):
         return {
             "authenticated": True,
             "username": clean_username,
             "role": user_record["role"],
-            "version": "1.0.1"
+            "version": "1.0.1",
         }
-    
+
     return {"authenticated": False, "error": "Invalid username or password."}
