@@ -1,102 +1,22 @@
-# ==============================================================================
-# Configuration Item : CI-CFG-01
-# Title              : Application & Environment Settings
-# File               : config/app_config.yaml
-# Owner              : Configuration Manager (Shafiena)
-# Version            : 1.0.0
-# Baseline           : v1.0.0-prod
-# ==============================================================================
+# ========================================================
+# Smart Inventory System for Fotokopi - System Configuration
+# Configuration Item ID: CI-CFG-01
+# Baseline Version: 1.1.0 (Updated via CR-002)
+# ========================================================
 
-application:
-  name: "Fotokopi Smart Inventory System"
-  short_name: "Smart-Inventory-Fotokopi"
-  version: "1.0.0"
-  baseline: "v1.0.0-prod"
+system:
+  app_name: "Smart Inventory System for Fotokopi"
   environment: "production"
-  debug: false
-  url: "http://localhost:8080"
-  timezone: "Asia/Kuala_Lumpur"
-  locale: "en"
-  fallback_locale: "en"
-  faker_locale: "en_US"
-  cipher: "AES-256-CBC"
-  maintenance_driver: "file"
+  version: "1.1.0"
+  store_branch: "Main Campus Commercial Center"
 
-server:
-  runtime: "php:8.4-cli"
-  host: "0.0.0.0"
-  port: 8080
-  bcrypt_rounds: 12
-
-database:
-  default_connection: "sqlite"   # Supported: sqlite, mysql, mariadb
-  connections:
-    sqlite:
-      driver: "sqlite"
-      database: "database/database.sqlite"
-      foreign_key_constraints: true
-    mysql:
-      driver: "mysql"
-      host: "127.0.0.1"
-      port: 3306
-      database: "fotokopi_inventory"
-      username: "${DB_USERNAME}"
-      password: "${DB_PASSWORD}"
-      charset: "utf8mb4"
-      collation: "utf8mb4_unicode_ci"
-      strict: true
-
-session:
-  driver: "database"
-  lifetime_minutes: 120
-  encrypt: false
-  path: "/"
-  domain: null
-
-cache:
-  store: "database"
-
-queue:
-  connection: "database"
-
-filesystem:
-  disk: "local"
-
-broadcasting:
-  connection: "log"
-
-logging:
-  channel: "stack"
-  stack: "single"
-  deprecations_channel: null
-  level: "warning"
-
-mail:
-  mailer: "log"
-  host: "127.0.0.1"
-  port: 2525
-  from_address: "noreply@fotokopi.local"
-  from_name: "Fotokopi Smart Inventory System"
-
-redis:
-  client: "phpredis"
-  host: "127.0.0.1"
-  port: 6379
-  password: "${REDIS_PASSWORD}"
-
-inventory_modules:
-  authentication:
-    rbac_enabled: true
-    audit_logging: true
-  stock_tracking:
-    auto_update_on_transaction: true
-    batch_tracking: true
-  alerts_and_expiry:
-    low_stock_alert_enabled: true
-    overstock_alert_enabled: true
-    expiry_reminder_enabled: true
-    alert_window_hours: 24
-  smart_analytics:
-    health_score_enabled: true
-    usage_prediction_enabled: true
-    restock_suggestions_enabled: true
+# CR-002 Feature Settings Block
+export_engine:
+  pdf_generation_enabled: true
+  pdf_output_directory: "./exports/reports/"
+  pdf_page_size: "A4"
+  company_header: "FOTOKOPI PRINT SERVICES CO."
+  qr_code_enabled: true
+  qr_error_correction: "H"
+  qr_box_size: 10
+  qr_border: 4
