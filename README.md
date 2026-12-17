@@ -1,23 +1,22 @@
-
 # 🗂️ Smart Inventory: Inventory & Stock Tracking System for Fotokopi
 
 > A web-based inventory management system developed for Fotokopi to manage stock efficiently and systematically.
 
-![Version](https://img.shields.io/badge/Version-1.0-blue)
-![Status](https://img.shields.io/badge/Status-In%20Progress-yellow)
+![Version](https://img.shields.io/badge/Version-1.1.0-blue)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 ![Course](https://img.shields.io/badge/Course-DES3073-green)
 
 ---
 
-## 👥 Group Members & Responsibilities
+## 👥 Group Members & Assigned SCM Roles
 
-| No. | Name | Module | Role |
-|-----|------|--------|------|
-| 1 | Shafiena binti Usri | Inventory Quality Score & Smart Usage Prediction | Leader |
-| 2 | Miza Nafisah binti Imran | Item/Product Management & Stock Check-In/Check-Out | Member |
-| 3 | Farysha Adella binti Abdullah | User Authentication & Roles | Member |
-| 4 | Farah Nabila binti Shamsul Anuar | Dashboard & Reports/Notifications | Member |
-| 5 | Zarith Sufizah binti Abu Bakar | Stock Expiry Reminder & Waste/Loss Tracking | Member |
+| Full Name | Matric Number | SCM Role | Core Responsibilities |
+| :--- | :--- | :--- | :--- |
+| MUHAMMAD ISMAIL AZIM BIN ROZMI | D20231106421 | Project Manager (PM) | Timeline, CCB facilitation, CSA lifecycle tracking, report consolidation & QA checks |
+| SHAFIENA BINTI USRI | D20231106426 | Configuration Manager | Repo setup, 3-tier branch architecture, CI Register, baselines, CSA report & traceability |
+| MIZA NAFISAH BINTI IMRAN | D20231106429 | Lead Developer | Codebase check-in/out, PR implementation (CR-001 to CR-003), merge conflict resolution |
+| MUHAMMAD RAFIF BIN MOHD FADZLI | D20231106396 | QA Lead | CI/CD pipeline automation, integration testing in Controlled branch, verification sign-offs |
+| FARAH NABILA | D20231106387 | System / Security Architect | Architecture artifacts, 4D impact analyses (Cost/Schedule/Risk/Function), CCB review |
 
 ---
 
@@ -32,79 +31,92 @@ The **Fotokopi Smart Inventory System** is a web-based platform designed to help
 
 ---
 
-## ✅ Functional Requirements
+## ✨ Core Features
 
-| FR_ID | Requirement | Assigned To | Status |
-|-------|------------|-------------|--------|
-| FR001 | User Login/Logout | Farysha Adella | 🔄 In Progress |
-| FR002 | Recover User Password | Farysha Adella | 🔄 In Progress |
-| FR003 | View User Role | Farysha Adella | 🔄 In Progress |
-| FR004 | View Audit Logs | Farysha Adella | 🔄 In Progress |
-| FR005 | Create Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR006 | Update Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR007 | Delete Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR008 | View Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR009 | Categorize Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR010 | Search Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR011 | Filter Inventory Item | Miza Nafisah | 🔄 In Progress |
-| FR012 | Manage Supplier Details | Miza Nafisah | 🔄 In Progress |
-| FR013 | Record Stock Check-In | Miza Nafisah | 🔄 In Progress |
-| FR014 | Record Stock Check-Out | Miza Nafisah | 🔄 In Progress |
-| FR015 | Auto Update Stock Level | Miza Nafisah | 🔄 In Progress |
-| FR016 | View Stock Dashboard | Farah Nabila | 🔄 In Progress |
-| FR017 | View Low Stock Alert | Farah Nabila | 🔄 In Progress |
-| FR018 | View Overstock Alert | Farah Nabila | 🔄 In Progress |
-| FR019 | Generate Stock Report | Farah Nabila | 🔄 In Progress |
-| FR020 | View Stock Transaction History | Farah Nabila | 🔄 In Progress |
-| FR021 | View Expiry Reminders | Zarith Sufizah | 🔄 In Progress |
-| FR022 | Receive Expiry Notification | Zarith Sufizah | 🔄 In Progress |
-| FR023 | Record Waste & Loss | Zarith Sufizah | 🔄 In Progress |
-| FR024 | View Waste & Loss Summary | Zarith Sufizah | 🔄 In Progress |
-| FR025 | View Inventory Health Score | Shafiena Usri | 🔄 In Progress |
-| FR026 | View Smart Usage Predictions | Shafiena Usri | 🔄 In Progress |
-| FR027 | View Restock Suggestions | Shafiena Usri | 🔄 In Progress |
-
----
-
-## ⚙️ Non-Functional Requirements
-
-| QR_ID | Type | Requirement | Assigned To | Status |
-|-------|------|------------|-------------|--------|
-| QR001 | Security | Only authenticated users can access the system. Unauthorized access must be blocked. | Farysha Adella | 🔄 In Progress |
-| QR002 | Security | Role-based access strictly enforced. Staff cannot access Admin-only functions. | Farysha Adella | 🔄 In Progress |
-| QR003 | User Friendly | Login & password recovery interface must be simple and straightforward. | Farysha Adella | 🔄 In Progress |
-| QR004 | Performance | Login/logout response within 3 seconds under normal network conditions. | Farysha Adella | 🔄 In Progress |
-| QR005 | Accuracy | Stock levels updated instantly and accurately after every check-in or check-out. | Miza Nafisah | 🔄 In Progress |
-| QR006 | User Friendly | Dashboard displays real-time stock overview, low stock and overstock alerts clearly. | Farah Nabila | 🔄 In Progress |
-| QR007 | Performance | Dashboard loads and reflects latest records within 3 seconds. | Farah Nabila | 🔄 In Progress |
-| QR008 | Timeliness | Low stock alerts and expiry reminders triggered within 24 hours of condition being met. | Zarith Sufizah | 🔄 In Progress |
-| QR009 | Accuracy | Inventory Health Score recalculated automatically each time stock data is updated. | Shafiena Usri | 🔄 In Progress |
-| QR010 | Accuracy | Smart usage predictions based on at least 7 days of recorded stock transaction history. | Shafiena Usri | 🔄 In Progress |
-| QR011 | Maintainability | Complete uneditable audit log of all user activities with accurate timestamps. | Farysha Adella | 🔄 In Progress |
-| QR012 | Integrity | System prevents negative stock values, duplicate items and incomplete waste/loss records. | Miza Nafisah | 🔄 In Progress |
-| QR013 | User Friendly | Search and filter returns relevant results instantly within a few clicks. | Miza Nafisah | 🔄 In Progress |
-| QR014 | Performance | Stock reports generated and displayed within 5 seconds of Admin's request. | Farah Nabila | 🔄 In Progress |
-| QR015 | Information | Waste and loss summary accurately reflects all recorded entries. Accessible to Admin only. | Zarith Sufizah | 🔄 In Progress |
-
----
-
-## 🔗 Links
-- 📋 Jira Board: [https://shafiena123.atlassian.net/jira/software/projects/SCRUM/boards/1]
-- 📄 SRS Document: [Version 1.0 - 13/05/2026]
+- **Role-Based Access Control:** Separate Admin and Staff views enforced via middleware and `roles_config.json`.
+- **Product & Batch Management:** Full CRUD operations with SKU/category filtering and stock batch tracking.
+- **Check-In / Check-Out & Auto Stock Updates:** Real-time stock level adjustments with negative-stock prevention.
+- **Expiry Reminders & Waste Logging:** Scheduled checks (`CheckExpiryReminders`) and loss/waste tracking.
+- **Dashboard & Reports:** Live low-stock/overstock alerts, transaction history, and inventory summary reports.
 
 ---
 
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | HTML, CSS, JavaScript, Bootstrap |
+| :--- | :--- |
+| Frontend | HTML, CSS, JavaScript, Tailwind CSS, Vite |
 | Backend | PHP (Laravel Framework) |
 | Database | MySQL |
-| Server | Apache (XAMPP) |
+| Testing | PHPUnit, Python (`pytest`) |
+| Containerization | Docker |
 | Version Control | Git & GitHub |
 
 ---
 
-*Last updated: May 2026 | DES3073 | Universiti Pendidikan Sultan Idris*
->>>>>>> 0d3291bf26bb8f445a7c0d04f90cbc16bb9c022b
+## 🌿 Branching Strategy & SCM Workflow
+
+This repository follows a 3-tier branching model:
+- `main` — Protected production branch containing verified baselines (`v1.0.0-req`, `v1.0.0-des`, `v1.0.0-prod`).
+- `develop` — Controlled integration branch where approved changes are merged and tested.
+- `feature/*` — Working branches for individual modules and Change Requests (`CR-001` through `CR-004`).
+
+All merges into `develop` and `main` require a Pull Request (PR), automated CI checks, and peer review.
+
+---
+
+## 📄 Project Documentation
+
+| Category | Document |
+| :--- | :--- |
+| Requirements | [SRS v1.1](docs/req/SRS_Fotokopi_v1.1.pdf) · [User Stories](docs/req/User_Stories_Fotokopi.md) |
+| Design | [SDD v1.0](docs/design/SDD_Fotokopi_v1.0.md) · [ERD](docs/design/ERD_Fotokopi.png) · [Architecture](docs/design/System_Architecture.png) · [UML](docs/design/UML_Fotokopi.png) |
+| QA | [Test Report v1.0](docs/qa/Test_Report_v1.0.md) · [Test Report v1.1.0](docs/qa/Test_Report_v1.1.0.md) |
+| SCM | [CI Register](docs/scm/CI_Register.md) · [CSA Report v1.1.0](docs/scm/CSA_Report_v1.1.0.md) · [Release Notes](docs/RELEASE_NOTES.md) |
+
+---
+
+## 📂 Repository Structure
+
+- `app/` — Laravel controllers, models (`Product`, `StockBatch`, `Transaction`, `User`, `WasteLog`), middleware, and console commands (`CheckExpiryReminders`)
+- `config/` — Application, database, `app_config.yaml`, and `roles_config.json` configurations
+- `database/` — Migrations, factories, and seeders (`ProductSeeder`, `UserSeeder`)
+- `docs/` — Requirements, design diagrams, QA reports, and SCM artifacts
+- `src/` — Python services (`auth_service.py`, `stock_manager.py`)
+- `tests/` — PHPUnit feature/unit tests and `test_fotokopi_suite.py`
+
+---
+
+## 🚀 Local Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/missfiena/smart-inventory-system-fotokopi.git](https://github.com/missfiena/smart-inventory-system-fotokopi.git)
+   cd smart-inventory-system-fotokopi
+   ```
+2. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+3. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+4. **Run migrations and seeders**
+   ```bash
+   php artisan migrate --seed
+   ```
+5. **Start the development servers**
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
+
+---
+
+## ⚙️ CI/CD & Quality Assurance
+
+Automated tests run on pull requests and pushes to controlled branches, validating:
+- Core stock management and authentication logic (`tests/
