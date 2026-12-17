@@ -3,15 +3,19 @@
 # Title              : Application & Environment Settings
 # File               : config/app_config.yaml
 # Owner              : Configuration Manager (Shafiena)
-# Version            : 1.0.0
-# Baseline           : v1.0.0-prod
+# Version            : 1.1.0
+# Baseline           : v1.1.0-prod
+# Change History     :
+#   1.0.0 - Initial configuration (v1.0.0-prod)
+#   1.1.0 - Added export_engine block (CR-002) and performance_tuning block (CR-003)
 # ==============================================================================
 
 application:
   name: "Fotokopi Smart Inventory System"
   short_name: "Smart-Inventory-Fotokopi"
-  version: "1.0.0"
-  baseline: "v1.0.0-prod"
+  version: "1.1.0"
+  baseline: "v1.1.0-prod"
+  store_branch: "Main Campus Commercial Center"
   environment: "production"
   debug: false
   url: "http://localhost:8080"
@@ -100,3 +104,26 @@ inventory_modules:
     health_score_enabled: true
     usage_prediction_enabled: true
     restock_suggestions_enabled: true
+
+# ------------------------------------------------------------------------------
+# CR-002: PDF Inventory Export & QR Code Receipt Engine (added in 1.1.0)
+# ------------------------------------------------------------------------------
+export_engine:
+  pdf_generation_enabled: true
+  pdf_output_directory: "./exports/reports/"
+  pdf_page_size: "A4"
+  company_header: "FOTOKOPI PRINT SERVICES CO."
+  qr_code_enabled: true
+  qr_error_correction: "H"
+  qr_box_size: 10
+  qr_border: 4
+
+# ------------------------------------------------------------------------------
+# CR-003: Database Query Indexing & Read Caching (added in 1.1.0)
+# ------------------------------------------------------------------------------
+performance_tuning:
+  database_connection_pool_size: 25
+  query_cache_enabled: true
+  cache_ttl_seconds: 300
+  lru_cache_max_items: 5000
+  enable_composite_indexing: true

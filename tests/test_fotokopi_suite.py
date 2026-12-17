@@ -1,20 +1,3 @@
-"""
-CI-TST-01 | Functional, Auth & Inventory Test Suite
-Smart Inventory System for Fotokopi -- DEQ3093 Software Configuration Management
-Owner   : QA Lead (Rafif)
-Version : 1.0.0
-Baseline: v1.0.0-prod
-
-Run from the repository root:
-    pip install pytest
-    pytest tests/test_fotokopi_suite.py -v
-
-Part A checks that the configuration items in the repository exist
-(physical configuration audit). Part B checks the business rules of the
-auth, inventory and role modules against a reference model of the
-requirements.
-"""
-
 from pathlib import Path
 
 import pytest
@@ -179,3 +162,85 @@ def test_staff_cannot_delete_item():
 
 def test_staff_can_record_transaction():
     assert "record_transaction" in ROLES["staff"]
+
+
+# ---------------------------------------------------------------------------
+# Part C -- Change Request regression tests (v1.1.0)
+# ---------------------------------------------------------------------------
+
+def test_cr001_authentication_whitespace_and_casing():
+    """CR-001: login succeeds despite whitespace and non-standard casing."""
+    from src.auth.auth_service import authenticate_user
+
+    result = authenticate_user("  Counter_Staff  ", "Fotokopi2024$")
+    assert result["authenticated"] is True
+    assert result["role"] == "OPERATOR"
+    assert result["version"] == "1.0.1"
+
+
+def test_cr001_authentication_invalid_password():
+    """CR-001: rejects invalid passwords cleanly."""
+    from src.auth.auth_service import authenticate_user
+
+    result = authenticate_user("counter_staff", "WrongPassword999")
+    assert result["authenticated"] is False
+    assert "Invalid username" in result["error"]
+
+
+def test_cr002_generate_pdf_inventory_report():
+    """CR-002: generates structured A4 PDF inventory summary metadata."""
+    from src.inventory.stock_manager import StockManager
+
+    result = StockManager().generate_pdf_inventory_report("daily_audit_2026.pdf")
+    assert result["status"] == "SUCCESS"
+    assert result["format"] == "PDF-A4"
+    assert "daily_audit_2026.pdf" in result["file_generated"]
+
+
+def test_cr002_generate_receipt_qr():
+    """CR-002: encodes transaction metadata into standardized QR payload."""
+    from src.inventory.stock_manager import StockManager
+
+    qr_output = StockManager().generate_receipt_qr("TX-2026-001", 45.50)
+    assert qr_output.startswith("QR-ENCODED://")
+    assert "TX-2026-001" in qr_output
+    assert "45.5" in qr_output
+
+
+def _cr003_db():
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.executescript((ROOT / "db" / "schema_fotokopi.sql").read_text())
+    return db
+
+
+def test_cr003_schema_has_composite_indexes():
+    """CR-003: schema creates the composite indexes."""
+    db = _cr003_db()
+    names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+    assert "idx_items_category_quantity" in names
+    assert "idx_print_jobs_item_created" in names
+
+
+def test_cr003_cached_lookup_returns_same_row():
+    """CR-003: second lookup is served from the cache."""
+    from src.inventory import stock_manager as sm
+
+    sm._stock_cache.clear()
+    db = _cr003_db()
+    first = sm.query_stock_by_id(db, 1)
+    assert 1 in sm._stock_cache
+    assert sm.query_stock_by_id(db, 1) == first
+
+
+def test_cr003_cache_invalidated_on_stock_update():
+    """CR-003: updating stock clears the cached entry (no stale counts)."""
+    from src.inventory import stock_manager as sm
+
+    sm._stock_cache.clear()
+    db = _cr003_db()
+    before = sm.query_stock_by_id(db, 1)
+    sm.record_print_job(db, 1, 20)
+    assert 1 not in sm._stock_cache
+    after = sm.query_stock_by_id(db, 1)
+    assert after[3] == before[3] - 20
