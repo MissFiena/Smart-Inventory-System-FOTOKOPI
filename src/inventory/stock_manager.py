@@ -86,7 +86,7 @@ def query_stock_by_id(db, item_id):
 # CR-002: PDF inventory export and QR receipt engine
 # ---------------------------------------------------------------------------
 class StockManager:
-    def init(self, inventory_file="db/inventory_records.json"):
+    def __init__(self, inventory_file="db/inventory_records.json"):
         self.inventory_file = inventory_file
         self.stock_cache = {}
         self.version = "1.1.0"
